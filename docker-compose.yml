@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   bridge:
     build: .
@@ -31,6 +29,56 @@ services:
     networks:
       - bridge-network
 
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: matrix-bridge-messager-prometheus
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - bridge
+    networks:
+      - bridge-network
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: matrix-bridge-messager-alertmanager
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+    volumes:
+      - ./deploy/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+    networks:
+      - bridge-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: matrix-bridge-messager-grafana
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - bridge-network
+
   # Alternative: SQLite (simpler setup)
   # db:
   #   image: alpine:latest
@@ -40,6 +88,8 @@ services:
 
 volumes:
   postgres-data:
+  prometheus-data:
+  grafana-data:
 
 networks:
   bridge-network:

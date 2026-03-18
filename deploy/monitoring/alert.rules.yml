@@ -1,0 +1,29 @@
+groups:
+  - name: matrix-bridge-messager
+    rules:
+      - alert: MatrixBridgeDown
+        expr: up{job="matrix-bridge-messager"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Matrix Bridge Messager is down
+          description: Prometheus cannot scrape bridge:9006/metrics for over 2 minutes.
+
+      - alert: MatrixBridgeHighErrorRate
+        expr: increase(bridge_errors_total[5m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Matrix Bridge error rate is high
+          description: bridge_errors_total increased by more than 5 in 5 minutes.
+
+      - alert: MatrixBridgeQueueDepthHigh
+        expr: bridge_queue_depth > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Matrix Bridge queue depth is high
+          description: bridge_queue_depth is above 100 for 10 minutes.

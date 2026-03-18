@@ -148,6 +148,47 @@ cargo test
 RUST_LOG=debug cargo run
 ```
 
+## 监控与告警
+
+使用 `docker-compose.yml` 的监控 profile 启动：
+
+```bash
+docker compose --profile monitoring up -d
+```
+
+启动后可访问：
+
+- Prometheus：`http://localhost:9090`
+- Grafana：`http://localhost:3000`（默认 `admin/admin`）
+- Alertmanager：`http://localhost:9093`
+
+Prometheus 告警规则文件：`deploy/monitoring/alert.rules.yml`  
+Alertmanager 路由配置：`deploy/monitoring/alertmanager.yml`  
+生产环境请先替换默认 webhook 接收地址。
+
+## 备份策略
+
+SQLite 备份：
+
+```bash
+bash scripts/backup_sqlite.sh
+```
+
+PostgreSQL 备份（Docker 容器）：
+
+```bash
+bash scripts/backup_postgres.sh
+```
+
+Windows PowerShell 版本：
+
+```powershell
+.\scripts\backup_sqlite.ps1
+.\scripts\backup_postgres.ps1
+```
+
+备份文件输出到 `backups/`，默认按 `RETENTION_DAYS=14` 自动清理过期文件。
+
 ## Docker
 
 构建：

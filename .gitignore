@@ -1,6 +1,7 @@
 /target
 /Cargo.lock
 /data
+/backups
 *.db
 *.db-shm
 *.db-wal
@@ -15,5 +16,6 @@ message-registration.yaml
 .DS_Store
 
 .tmp*
+.env.monitoring
 .claude
 _*.md

@@ -73,7 +73,20 @@ cargo run
 1. Sign up at https://www.twilio.com
 2. Get your Account SID and Auth Token from the console
 3. Purchase or use a Twilio phone number
-4. Configure in `config.yaml`:
+4. Configure in KDL (`config.example.kdl`):
+
+```kdl
+message {
+    gateway_type "twilio"
+    twilio {
+        account_sid "YOUR_ACCOUNT_SID"
+        auth_token "YOUR_AUTH_TOKEN"
+        phone_number "+1234567890"
+    }
+}
+```
+
+Or in YAML (`config.yaml`):
 
 ```yaml
 message:
@@ -87,7 +100,20 @@ message:
 ### AWS SNS
 
 1. Set up AWS credentials with SNS permissions
-2. Configure in `config.yaml`:
+2. Configure in KDL (`config.example.kdl`):
+
+```kdl
+message {
+    gateway_type "aws_sns"
+    aws_sns {
+        region "us-east-1"
+        access_key_id "YOUR_ACCESS_KEY"
+        secret_access_key "YOUR_SECRET_KEY"
+    }
+}
+```
+
+Or in YAML (`config.yaml`):
 
 ```yaml
 message:
@@ -99,6 +125,27 @@ message:
 ```
 
 ## Configure Matrix / Palpo
+
+### KDL Configuration (Palpo)
+
+In Palpo config (`palpo.kdl`), configure the bridge:
+
+```kdl
+bridges {
+    messager {
+        domain "example.com"
+        homeserver_url "http://127.0.0.1:6006"
+        port 9006
+        as_token "CHANGE_ME_AS_TOKEN"
+        hs_token "CHANGE_ME_HS_TOKEN"
+        database_url "sqlite://./data/matrix-bridge-messager.db"
+    }
+}
+```
+
+See `config/config.example.kdl` for the full configuration reference.
+
+### TOML Configuration (Palpo)
 
 1. In Palpo config (`palpo.toml`), set your server name and appservice registration directory:
 
@@ -163,6 +210,47 @@ cargo test
 ```bash
 RUST_LOG=debug cargo run
 ```
+
+## Monitoring and Alerts
+
+Enable the monitoring profile in `docker-compose.yml`:
+
+```bash
+docker compose --profile monitoring up -d
+```
+
+Available endpoints after startup:
+
+- Prometheus: `http://localhost:9090`
+- Grafana: `http://localhost:3000` (default `admin/admin`)
+- Alertmanager: `http://localhost:9093`
+
+Prometheus rules are in `deploy/monitoring/alert.rules.yml`.
+Alertmanager routing is in `deploy/monitoring/alertmanager.yml`.
+Update the default webhook receiver URL before production use.
+
+## Backup Strategy
+
+SQLite backup:
+
+```bash
+bash scripts/backup_sqlite.sh
+```
+
+PostgreSQL backup (docker container):
+
+```bash
+bash scripts/backup_postgres.sh
+```
+
+PowerShell alternatives (Windows):
+
+```powershell
+.\scripts\backup_sqlite.ps1
+.\scripts\backup_postgres.ps1
+```
+
+Backups are written to `backups/` and old files are pruned by `RETENTION_DAYS` (default 14).
 
 ## License
 

@@ -1,5 +1,6 @@
 pub mod parser;
 pub mod validator;
+mod kdl_support;
 
 use serde::{Deserialize, Serialize};
 use std::path::Path;

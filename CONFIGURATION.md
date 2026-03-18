@@ -362,4 +362,51 @@ This will check:
 - Database URL is valid
 - Gateway type is supported
 
+## Monitoring Stack
+
+The repository includes monitoring files under `deploy/monitoring/`:
+
+- `prometheus.yml` - scrape and alertmanager config
+- `alert.rules.yml` - bridge alert rules
+- `alertmanager.yml` - alert routing
+
+Start monitoring services with Docker Compose profile:
+
+```bash
+docker compose --profile monitoring up -d
+```
+
+Default endpoints:
+
+- Prometheus: `http://localhost:9090`
+- Grafana: `http://localhost:3000`
+- Alertmanager: `http://localhost:9093`
+
+## Backup Strategy
+
+SQLite backup script:
+
+```bash
+bash scripts/backup_sqlite.sh
+```
+
+PostgreSQL backup script:
+
+```bash
+bash scripts/backup_postgres.sh
+```
+
+Windows PowerShell scripts:
+
+```powershell
+.\scripts\backup_sqlite.ps1
+.\scripts\backup_postgres.ps1
+```
+
+Environment variables:
+
+- `RETENTION_DAYS` (default `14`)
+- `BACKUP_DIR` (default `backups/sqlite` or `backups/postgres`)
+- `DB_CONTAINER` (postgres backup, default `matrix-bridge-messager-db`)
+
 

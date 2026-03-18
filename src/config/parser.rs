@@ -5,6 +5,15 @@ use std::path::Path;
 pub fn parse_config_file<P: AsRef<Path>>(path: P) -> Result<crate::config::Config> {
     let path = path.as_ref();
 
+    if crate::config::kdl_support::is_kdl_file(path) {
+        let content = std::fs::read_to_string(path)
+            .with_context(|| format!("Failed to read config from {:?}", path))?;
+        let config: crate::config::Config = crate::config::kdl_support::parse_kdl_config(&content)
+            .map_err(|e| anyhow::anyhow!(e))?;
+        crate::config::validator::validate_config(&config)?;
+        return Ok(config);
+    }
+
     let mut config_builder = ConfigRs::builder().add_source(File::from(path));
 
     config_builder = config_builder
